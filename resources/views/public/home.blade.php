@@ -118,7 +118,7 @@
                 @if ($recent->isEmpty())
                     @include('public.partials.wall-empty')
                 @else
-                    <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3" data-masonry>
                         @foreach ($recent as $donation)
                             @include('public.partials.wall-card', ['donation' => $donation])
                         @endforeach
@@ -140,9 +140,9 @@
                 @if ($biggest->isEmpty())
                     @include('public.partials.wall-empty')
                 @else
-                    <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3" data-masonry>
                         @foreach ($biggest as $donation)
-                            @include('public.partials.wall-card', ['donation' => $donation])
+                            @include('public.partials.wall-card', ['donation' => $donation, 'rank' => $loop->iteration])
                         @endforeach
                     </div>
                 @endif

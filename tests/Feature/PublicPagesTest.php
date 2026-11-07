@@ -106,6 +106,17 @@ class PublicPagesTest extends TestCase
         $this->get('/')->assertDontSee('Valor aproximado');
     }
 
+    public function test_biggest_tab_shows_ranking_position(): void
+    {
+        Donation::factory()->approved()->create(['donor_name' => 'Segunda', 'amount_cents' => 5000]);
+        Donation::factory()->approved()->create(['donor_name' => 'Primeira', 'amount_cents' => 9000]);
+
+        $html = $this->get('/')->assertSee('1º lugar', false)->assertSee('2º lugar', false)->getContent();
+
+        $this->assertLessThan(strpos($html, '2º lugar'), strpos($html, '1º lugar'));
+        $this->assertSame(2, substr_count($html, 'data-masonry'));
+    }
+
     // ------------------------------------------------------------------
     // Letreiro de recados
     // ------------------------------------------------------------------

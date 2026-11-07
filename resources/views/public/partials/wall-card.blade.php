@@ -1,7 +1,15 @@
-{{-- Card de uma doação no mural. $donation: App\Models\Donation --}}
+{{--
+    Card de uma doação no mural.
+    $donation: App\Models\Donation
+    $rank (opcional): posição no ranking de maiores doações
+--}}
 <article class="rounded-2xl border border-camp-line bg-camp-card p-5">
     <header class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
+        @isset($rank)
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-camp-bg font-display text-sm font-semibold text-camp-rose"
+                  aria-label="{{ $rank }}º lugar">{{ $rank }}º</span>
+        @endisset
+        <div class="min-w-0 flex-1">
             <h3 class="truncate font-semibold">{{ $donation->display_name }}</h3>
             <p class="text-xs text-camp-muted">
                 <time datetime="{{ $donation->approved_at?->toIso8601String() }}">{{ $donation->approved_at?->diffForHumans() }}</time>

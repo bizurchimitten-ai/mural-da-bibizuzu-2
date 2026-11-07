@@ -1,3 +1,4 @@
+import { initMasonry, refreshMasonry } from './masonry.js';
 import { finalizeMoney, initMoneyInputs, moneyToCents } from './money-input.js';
 
 initMoneyInputs();
@@ -93,8 +94,10 @@ const showTab = (name) => {
         tab.classList.toggle('text-camp-muted', !active);
     });
     document.querySelectorAll('[data-panel]').forEach((panel) => (panel.hidden = panel.dataset.panel !== name));
+    refreshMasonry(); // a aba que apareceu agora pode ser organizada (escondida não tem altura)
 };
 tabs.forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+initMasonry();
 if (tabs.length) showTab('recentes');
 
 // Tela do Pix: contagem regressiva + consulta do status
