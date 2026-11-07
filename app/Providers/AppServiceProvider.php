@@ -7,9 +7,11 @@ use App\Services\MercadoPago\WebhookSignature;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -40,6 +42,29 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureRateLimiting();
         $this->configureDevCommands();
+
+        // Registrado depois que todos os pacotes iniciaram, para rodar DEPOIS
+        // do Livewire, que injeta seus assets no fim da requisição.
+        $this->app->booted(fn () => Event::listen(RequestHandled::class, $this->stripVendorHtmlComments(...)));
+    }
+
+    /**
+     * Remove do HTML os comentários de identificação que o Livewire injeta.
+     *
+     * Só essas strings exatas: o Livewire também usa comentários como
+     * marcadores internos (ex.: <!--[if BLOCK]><![endif]-->) para atualizar
+     * a tela, e apagar esses quebraria os componentes.
+     */
+    protected function stripVendorHtmlComments(RequestHandled $event): void
+    {
+        $response = $event->response;
+        $content = $response->getContent();
+
+        if (! is_string($content) || ! str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
+            return;
+        }
+
+        $response->setContent(str_replace(['<!-- Livewire Styles -->', '<!-- Livewire Scripts -->'], '', $content));
     }
 
     /**

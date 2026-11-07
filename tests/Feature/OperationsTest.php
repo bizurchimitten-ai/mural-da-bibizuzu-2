@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Donation;
+use App\Models\User;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -60,6 +61,21 @@ class OperationsTest extends TestCase
         $this->get('/up', ['CF-Connecting-IP' => 'nao-e-ip', 'X-Forwarded-For' => '203.0.113.9'])->assertOk();
 
         $this->assertSame('203.0.113.9', request()->ip());
+    }
+
+    public function test_rendered_pages_have_no_html_comments(): void
+    {
+        $this->artisan('migrate');
+
+        foreach (['/', '/painel/login'] as $url) {
+            $this->assertStringNotContainsString('<!--', $this->get($url)->getContent(), $url);
+        }
+
+        $admin = User::factory()->create();
+        foreach (['/painel', '/painel/doacoes'] as $url) {
+            $html = $this->actingAs($admin)->get($url)->getContent();
+            $this->assertStringNotContainsString('<!-- Livewire', $html, $url);
+        }
     }
 
     public function test_health_check_route(): void
