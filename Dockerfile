@@ -25,6 +25,12 @@ RUN install-php-extensions \
         pdo_sqlite \
         zip
 
+# A imagem oficial grava no binário a permissão de abrir portas < 1024
+# (cap_net_bind_service). Plataformas como o Render rodam containers sem
+# capabilities, e aí o binário nem executa ("Operation not permitted").
+# Usamos a porta 10000, então essa permissão não é necessária.
+RUN setcap -r /usr/local/bin/frankenphp
+
 WORKDIR /app
 
 # ---------------------------------------------------------------------------
