@@ -66,3 +66,58 @@ Artisan::command('db:backup {--keep=7 : Quantos backups manter}', function () {
 })->purpose('Gera uma cópia consistente do banco SQLite');
 
 Schedule::command('db:backup')->dailyAt('04:00');
+
+/*
+| Só para desenvolvimento: popula o mural com doações de demonstração
+| (já confirmadas), para ver o letreiro e o mural sem pagar Pix.
+| Ficam marcadas com mp_payment_id "demo-..." e saem com donations:demo-clear.
+*/
+Artisan::command('donations:demo {quantidade=12}', function (int $quantidade) {
+    if (app()->isProduction()) {
+        $this->error('Comando bloqueado em produção.');
+
+        return 1;
+    }
+
+    $recados = [
+        'Bia, você é a pessoa mais forte que eu conheço. Estamos todos torcendo por você! 💗',
+        'Que essa cirurgia traga a leveza que você merece. Conta com a gente sempre.',
+        'Força, Bianca!',
+        'Minha querida, logo logo vai estar dançando de novo.',
+        'Vai dar tudo certo! Compartilhei com o pessoal do trabalho também.',
+        'Admiro demais tua coragem de pedir ajuda. Um abraço enorme!',
+        'Bia do céu, quero te ver correndo atrás de mim no próximo carnaval 😂❤️',
+        'Contribuí com o que pude, com todo carinho do mundo.',
+        'Que venham dias com menos dor e mais liberdade. Estamos juntos!',
+        'Torcendo daqui de Pelotas! 🙌',
+        null, // algumas doações sem mensagem, como na vida real
+    ];
+
+    foreach (range(1, $quantidade) as $i) {
+        $donation = Donation::factory()->create([
+            'message' => $recados[array_rand($recados)],
+            'is_anonymous' => random_int(1, 6) === 1,
+            'hide_amount' => random_int(1, 5) === 1,
+            'amount_cents' => fake()->randomElement([500, 1000, 2000, 2500, 5000, 10000, 20000]),
+        ]);
+        $donation->forceFill(['mp_payment_id' => 'demo-'.$donation->public_id])->save();
+        $donation->markApproved(now()->subMinutes(random_int(1, 60 * 24 * 5)));
+    }
+
+    $this->info("{$quantidade} doações de demonstração criadas.");
+
+    return 0;
+})->purpose('[DEV] Cria doações confirmadas de demonstração para o mural');
+
+Artisan::command('donations:demo-clear', function () {
+    if (app()->isProduction()) {
+        $this->error('Comando bloqueado em produção.');
+
+        return 1;
+    }
+
+    $apagadas = Donation::query()->where('mp_payment_id', 'like', 'demo-%')->delete();
+    $this->info("{$apagadas} doações de demonstração removidas.");
+
+    return 0;
+})->purpose('[DEV] Remove as doações criadas por donations:demo');

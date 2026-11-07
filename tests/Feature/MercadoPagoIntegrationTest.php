@@ -268,4 +268,23 @@ class MercadoPagoIntegrationTest extends TestCase
 
         $this->assertSame(DonationStatus::Approved, $donation->fresh()->status);
     }
+
+    public function test_demo_commands_create_and_clear_only_demo_donations(): void
+    {
+        $real = Donation::factory()->approved()->create();
+
+        $this->artisan('donations:demo', ['quantidade' => 6])->assertSuccessful();
+        $this->assertSame(7, Donation::approved()->count());
+
+        $this->artisan('donations:demo-clear')->assertSuccessful();
+        $this->assertSame([$real->id], Donation::pluck('id')->all());
+    }
+
+    public function test_demo_commands_are_blocked_in_production(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->artisan('donations:demo')->assertFailed();
+        $this->assertSame(0, Donation::count());
+    }
 }

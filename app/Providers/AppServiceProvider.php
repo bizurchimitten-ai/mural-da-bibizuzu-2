@@ -6,6 +6,7 @@ use App\Services\MercadoPago\MercadoPagoClient;
 use App\Services\MercadoPago\WebhookSignature;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,22 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configureDevCommands();
+    }
+
+    /**
+     * Processos do "composer dev" (php artisan dev) no ambiente local:
+     * servidor + Vite + agendador (expira Pix vencidos, como em produção).
+     * A fila não é usada pelo projeto, então fica de fora.
+     */
+    protected function configureDevCommands(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        DevCommands::except('queue');
+        DevCommands::artisan('schedule:work', 'scheduler');
     }
 
     /**

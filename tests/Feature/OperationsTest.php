@@ -43,6 +43,25 @@ class OperationsTest extends TestCase
         $this->assertTrue(request()->isSecure());
     }
 
+    public function test_cloudflare_client_ip_wins_over_proxy_chain(): void
+    {
+        $this->get('/up', [
+            'CF-Connecting-IP' => '198.51.100.23',
+            'X-Forwarded-For' => '198.51.100.23, 172.70.1.1',
+            'X-Forwarded-Proto' => 'https',
+        ])->assertOk();
+
+        $this->assertSame('198.51.100.23', request()->ip());
+        $this->assertTrue(request()->isSecure()); // o HTTPS continua sendo reconhecido
+    }
+
+    public function test_invalid_cloudflare_header_is_ignored(): void
+    {
+        $this->get('/up', ['CF-Connecting-IP' => 'nao-e-ip', 'X-Forwarded-For' => '203.0.113.9'])->assertOk();
+
+        $this->assertSame('203.0.113.9', request()->ip());
+    }
+
     public function test_health_check_route(): void
     {
         $this->get('/up')->assertOk();

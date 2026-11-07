@@ -25,4 +25,15 @@ return [
     // Valores sugeridos no formulário (em reais)
     'suggested_amounts' => [10, 25, 50, 100, 200],
 
+    /*
+    | Letreiro de recados logo após o topo da página.
+    | Só aparece quando já existem pelo menos "min_messages" recados no mural,
+    | para não ficar um letreiro com 1 ou 2 cards se repetindo.
+    */
+    'marquee' => [
+        'min_messages' => 5,
+        'limit' => 15,
+        'seconds_per_card' => 9, // ~34 px/s: tempo de ler cada recado
+    ],
+
 ];

@@ -35,6 +35,11 @@
         </div>
     </section>
 
+    {{-- Letreiro de recados (só aparece quando já há recados suficientes) --}}
+    @if ($marquee->isNotEmpty())
+        @include('public.partials.marquee', ['messages' => $marquee])
+    @endif
+
     {{-- História --}}
     <section class="bg-camp-card">
         <div class="mx-auto grid max-w-5xl gap-10 px-5 py-14 md:grid-cols-[3fr_2fr]">

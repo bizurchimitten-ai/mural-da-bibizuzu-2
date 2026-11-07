@@ -107,6 +107,44 @@ class PublicPagesTest extends TestCase
     }
 
     // ------------------------------------------------------------------
+    // Letreiro de recados
+    // ------------------------------------------------------------------
+
+    public function test_marquee_is_hidden_until_there_are_enough_messages(): void
+    {
+        Donation::factory()->approved()->count(4)->create(['message' => 'Recado']);
+
+        $this->get('/')->assertDontSee('Recados que já chegaram');
+    }
+
+    public function test_marquee_shows_recent_messages_only(): void
+    {
+        Donation::factory()->approved()->count(5)->create(['message' => 'Recado visível']);
+        Donation::factory()->approved()->create(['message' => null, 'donor_name' => 'SEM-RECADO']);
+        Donation::factory()->approved()->hiddenByModeration()->create(['message' => 'RECADO-OCULTO']);
+        Donation::factory()->create(['message' => 'RECADO-PENDENTE']);
+
+        $html = $this->get('/')->assertSee('Recados que já chegaram')->getContent();
+
+        // cada recado: 2x no letreiro (loop) + 2x no mural (abas recentes e maiores)
+        $this->assertSame(5 * 4, substr_count($html, 'Recado visível'));
+        $this->assertStringNotContainsString('RECADO-OCULTO', $html);
+        $this->assertStringNotContainsString('RECADO-PENDENTE', $html);
+        $this->assertSame(2, substr_count($html, 'SEM-RECADO')); // só nas abas do mural, não no letreiro
+    }
+
+    public function test_marquee_limits_cards_and_escapes_html(): void
+    {
+        config(['campaign.marquee.limit' => 6]);
+        Donation::factory()->approved()->count(10)->create(['message' => '<b>oi</b>']);
+
+        $html = $this->get('/')->getContent();
+
+        $this->assertStringNotContainsString('<b>oi</b>', $html);
+        $this->assertStringContainsString('--marquee-duration: 54s', $html); // 6 cards x 9s
+    }
+
+    // ------------------------------------------------------------------
     // Formulário
     // ------------------------------------------------------------------
 

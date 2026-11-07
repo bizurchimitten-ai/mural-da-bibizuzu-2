@@ -76,3 +76,60 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+/* ------------------------------------------------------------------
+   Letreiro de recados (página pública)
+   A faixa tem os cards duas vezes; anda até a metade e recomeça, sem emenda.
+------------------------------------------------------------------ */
+@keyframes marquee-scroll {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.marquee-viewport {
+    overflow: hidden;
+    /* esmaece as bordas para os cards "entrarem" e "saírem" suavemente */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll var(--marquee-duration, 90s) linear infinite;
+}
+
+/* No celular cabe menos de 1,5 card na tela: anda mais devagar para dar tempo de ler */
+@media (max-width: 639px) {
+    .marquee-track {
+        animation-duration: calc(var(--marquee-duration, 90s) * 1.4);
+    }
+}
+
+/* Pausa para ler: mouse em cima, foco do teclado ou toque (data-paused via JS) */
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused] .marquee-track {
+    animation-play-state: paused;
+}
+
+/* Quem pediu "reduzir movimento" no sistema vê uma faixa parada que rola com o dedo */
+@media (prefers-reduced-motion: reduce) {
+    .marquee-viewport {
+        overflow-x: auto;
+        mask-image: none;
+        scroll-snap-type: x mandatory;
+    }
+
+    .marquee-track {
+        animation: none;
+    }
+
+    .marquee-track > * {
+        scroll-snap-align: start;
+    }
+
+    .marquee-copy {
+        display: none;
+    }
+}

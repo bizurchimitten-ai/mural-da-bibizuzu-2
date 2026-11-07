@@ -77,6 +77,11 @@ document.querySelectorAll('form').forEach((form) => {
     });
 });
 
+// Letreiro: no celular não existe "passar o mouse", então um toque pausa/retoma
+document.querySelectorAll('[data-marquee]').forEach((marquee) => {
+    marquee.addEventListener('click', () => marquee.toggleAttribute('data-paused'));
+});
+
 // Abas do mural (Mais recentes / Maiores doações)
 const tabs = document.querySelectorAll('[data-tab]');
 const showTab = (name) => {
