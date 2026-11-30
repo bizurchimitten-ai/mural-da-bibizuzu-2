@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/campaign.js',
+                'resources/js/raffle.js',
             ],
             refresh: true,
             fonts: [

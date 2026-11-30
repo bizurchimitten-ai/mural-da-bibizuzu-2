@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Donations\SyncDonationPayment;
+use App\Actions\Payments\SyncPayment;
 use App\Services\MercadoPago\MercadoPagoException;
 use App\Services\MercadoPago\WebhookSignature;
 use Illuminate\Http\Request;
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
  */
 class MercadoPagoWebhookController extends Controller
 {
-    public function __invoke(Request $request, WebhookSignature $signature, SyncDonationPayment $sync): Response
+    public function __invoke(Request $request, WebhookSignature $signature, SyncPayment $sync): Response
     {
         // O MP manda ?data.id=...&type=payment (o PHP converte o ponto em "_")
         $dataId = (string) ($request->query('data_id') ?? $request->input('data.id') ?? '');

@@ -30,6 +30,15 @@ return [
 
     'disks' => [
 
+        // Fotos dos prêmios. Em produção fica no disco persistente do Render
+        // (UPLOADS_PATH=/var/data/uploads), para não sumir a cada deploy.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => env('UPLOADS_PATH', storage_path('app/uploads')),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

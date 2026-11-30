@@ -117,7 +117,7 @@ class ModerationTest extends TestCase
 
         $admin = User::factory()->create();
 
-        $this->actingAs($admin)->get(route('dashboard'))
+        $this->actingAs($admin)->get(route('admin.mural'))
             ->assertSee('1 mensagem ocultada pelo filtro automático espera revisão');
 
         $this->actingAs($admin)->get(route('admin.donations.index', ['filtro' => 'revisar']))

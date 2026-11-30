@@ -11,3 +11,11 @@ parameters:
         - routes/
 
     level: 7
+
+    ignoreErrors:
+        # Traits do starter kit para cadastro/reset de senha, que foram desativados no projeto
+        -
+            identifier: trait.unused
+            paths:
+                - app/Concerns/PasswordValidationRules.php
+                - app/Concerns/ProfileValidationRules.php

@@ -96,6 +96,18 @@ class AppServiceProvider extends ServiceProvider
         // Polling da tela do QR (1 requisição a cada ~3s cabe com folga)
         RateLimiter::for('donation-status', fn (Request $request) => Limit::perMinute(40)->by($request->ip()));
 
+        // Ação solidária: reservar números. Contém quem tenta reservar tudo em loop.
+        RateLimiter::for('purchases', fn (Request $request) => [
+            Limit::perMinute(6)->by($request->ip()),
+            Limit::perHour(40)->by($request->ip()),
+        ]);
+
+        // Atualização da grade (a página consulta a cada ~10s)
+        RateLimiter::for('raffle-board', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
+        // "Meus números": impede adivinhar combinações de telefone/e-mail
+        RateLimiter::for('my-numbers', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         // Webhook do MP: generoso, só para conter abuso
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(300)->by($request->ip()));
     }

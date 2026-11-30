@@ -8,7 +8,7 @@
 @section('content')
     {{-- Barra superior --}}
     <header class="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-        <a href="{{ route('home') }}" class="font-display text-lg font-semibold">Ajude a {{ $name }}</a>
+        <a href="{{ route('mural') }}" class="font-display text-lg font-semibold">Ajude a {{ $name }}</a>
         <a href="#doar" class="rounded-full bg-camp-rose px-4 py-2 text-sm font-semibold text-white hover:bg-camp-rose-dark">Doar via Pix</a>
     </header>
 

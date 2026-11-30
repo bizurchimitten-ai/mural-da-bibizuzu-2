@@ -33,6 +33,6 @@ class ExternalRaisedController extends Controller
         Setting::put(Setting::VAKINHA_RAISED_CENTS, (string) $request->integer('vakinha_cents'));
         Setting::put(Setting::DIRECT_PIX_RAISED_CENTS, (string) $request->integer('direct_pix_cents'));
 
-        return to_route('dashboard')->with('status', 'Valores atualizados.');
+        return to_route('admin.mural')->with('status', 'Valores atualizados.');
     }
 }

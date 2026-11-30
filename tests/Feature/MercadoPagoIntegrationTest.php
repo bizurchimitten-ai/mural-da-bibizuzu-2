@@ -253,7 +253,7 @@ class MercadoPagoIntegrationTest extends TestCase
             'api.mercadopago.com/v1/payments/222' => Http::response($this->mpPayment($paid, 'approved')),
         ]);
 
-        $this->artisan('donations:expire')->assertSuccessful();
+        $this->artisan('payments:expire')->assertSuccessful();
 
         $this->assertSame(DonationStatus::Expired, $unpaid->fresh()->status);
         $this->assertSame(DonationStatus::Approved, $paid->fresh()->status);
@@ -264,7 +264,7 @@ class MercadoPagoIntegrationTest extends TestCase
     {
         $donation = Donation::factory()->create();
 
-        $this->artisan('donations:simulate-approval', ['public_id' => $donation->public_id])->assertSuccessful();
+        $this->artisan('payments:simulate-approval', ['public_id' => $donation->public_id])->assertSuccessful();
 
         $this->assertSame(DonationStatus::Approved, $donation->fresh()->status);
     }

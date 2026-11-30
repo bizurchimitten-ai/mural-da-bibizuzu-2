@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\Payable;
 use App\Enums\DonationStatus;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable|null $hidden_at
  * @property string|null $hidden_reason
  */
-class Donation extends Model
+class Donation extends Model implements Payable
 {
     /** @use HasFactory<DonationFactory> */
     use HasFactory, HasUlids;
@@ -268,5 +269,49 @@ class Donation extends Model
     public static function formatCents(int $cents): string
     {
         return Money::format($cents);
+    }
+
+    // ---------------------------------------------------------------------
+    // Payable (integração com o Mercado Pago)
+    // ---------------------------------------------------------------------
+
+    public function paymentReference(): string
+    {
+        return $this->public_id;
+    }
+
+    public function paymentAmountCents(): int
+    {
+        return $this->amount_cents;
+    }
+
+    public function paymentPayerEmail(): string
+    {
+        return (string) $this->payer_email;
+    }
+
+    public function paymentDescription(): string
+    {
+        return 'Doação - '.config('app.name');
+    }
+
+    public function paymentPixExpiresAt(): ?CarbonInterface
+    {
+        return $this->expires_at;
+    }
+
+    public function paymentId(): ?string
+    {
+        return $this->mp_payment_id;
+    }
+
+    public function isAwaitingPayment(): bool
+    {
+        return $this->status === DonationStatus::Pending;
+    }
+
+    public function isPaymentOverdue(): bool
+    {
+        return $this->isAwaitingPayment() && $this->expires_at?->isPast() === true;
     }
 }

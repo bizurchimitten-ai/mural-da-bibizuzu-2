@@ -1,48 +1,65 @@
 <?php
 
-use App\Actions\Donations\RefreshPendingDonation;
+use App\Actions\Payments\RefreshPendingPayment;
+use App\Actions\Raffle\ReserveNumbers;
+use App\Enums\OrderStatus;
+use App\Exceptions\NumbersUnavailableException;
 use App\Models\Donation;
+use App\Models\Draw;
+use App\Models\Order;
+use App\Models\RaffleNumber;
+use App\Support\RaffleBoard;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
 
 /*
-| Expira os Pix vencidos. Antes de expirar, confere no MP se não foram pagos
-| (caso o webhook tenha se perdido).
+| Fim do prazo de pagamento (compras de números e doações). Para cada Pix
+| vencido: confere no MP se foi pago; se não, cancela o Pix (compras) e
+| devolve os números à venda.
 */
-Artisan::command('donations:expire', function (RefreshPendingDonation $refresh) {
+Artisan::command('payments:expire', function (RefreshPendingPayment $refresh) {
     $count = 0;
+
+    Order::query()
+        ->where('status', OrderStatus::Pending)
+        ->where('reserved_until', '<', now())
+        ->each(function (Order $order) use ($refresh, &$count) {
+            $refresh->handle($order);
+            $count++;
+        });
 
     Donation::query()->overdue()->each(function (Donation $donation) use ($refresh, &$count) {
         $refresh->handle($donation);
         $count++;
     });
 
-    $this->info("{$count} doação(ões) pendente(s) vencida(s) verificada(s).");
-})->purpose('Verifica e expira os Pix pendentes que passaram do prazo');
+    $this->info("{$count} pagamento(s) vencido(s) verificado(s).");
+})->purpose('Verifica, cancela e expira os Pix que passaram do prazo');
 
-Schedule::command('donations:expire')->everyMinute()->withoutOverlapping();
+Schedule::command('payments:expire')->everyMinute()->withoutOverlapping();
 
 /*
 | Só para desenvolvimento: no sandbox do MP o Pix não pode ser pago de verdade,
-| então este comando simula a aprovação para ver o fluxo completo na tela.
+| então este comando simula a aprovação (compra ou doação).
 */
-Artisan::command('donations:simulate-approval {public_id}', function (string $public_id) {
+Artisan::command('payments:simulate-approval {public_id}', function (string $public_id) {
     if (app()->isProduction()) {
         $this->error('Comando bloqueado em produção.');
 
         return 1;
     }
 
-    $donation = Donation::query()->where('public_id', $public_id)->firstOrFail();
+    $payable = Order::query()->where('public_id', $public_id)->first()
+        ?? Donation::query()->where('public_id', $public_id)->firstOrFail();
 
-    $donation->markApproved()
-        ? $this->info("Doação {$public_id} aprovada (simulação).")
-        : $this->warn("Nada mudou: status atual é {$donation->status->value}.");
+    $payable->markApproved()
+        ? $this->info("{$public_id} aprovado (simulação).")
+        : $this->warn('Nada mudou: o pagamento não estava pendente.');
 
     return 0;
-})->purpose('[DEV] Simula a aprovação do Pix de uma doação');
+})->purpose('[DEV] Simula a aprovação do Pix de uma compra ou doação');
 
 /*
 | Backup consistente do banco SQLite. Copiar o arquivo com a aplicação
@@ -121,3 +138,57 @@ Artisan::command('donations:demo-clear', function () {
 
     return 0;
 })->purpose('[DEV] Remove as doações criadas por donations:demo');
+
+/*
+| Só para desenvolvimento: vende números para compradores fictícios, para ver a
+| grade cheia e testar o sorteio sem pagar Pix. Os compradores usam e-mails
+| @demo.local e saem com raffle:demo-clear.
+*/
+Artisan::command('raffle:demo {compras=40}', function (int $compras) {
+    if (app()->isProduction()) {
+        $this->error('Comando bloqueado em produção.');
+
+        return 1;
+    }
+
+    $reserve = app(ReserveNumbers::class);
+    $nomes = ['Ana Paula Silva', 'Bruno Costa', 'Carla Mendes', 'Diego Rocha', 'Elisa Martins', 'Fábio Lima', 'Gabriela Souza', 'Henrique Alves'];
+    $vendidas = 0;
+
+    foreach (range(1, $compras) as $i) {
+        try {
+            $order = $reserve->handle([
+                'buyer_name' => $nomes[array_rand($nomes)],
+                'buyer_phone' => '539'.str_pad((string) random_int(0, 99_999_999), 8, '0', STR_PAD_LEFT),
+                'buyer_email' => "comprador{$i}@demo.local",
+            ], [], random_int(1, 8));
+
+            random_int(1, 10) === 1 ? null : $order->markApproved(); // ~10% ficam reservadas
+            $vendidas++;
+        } catch (NumbersUnavailableException) {
+            break;
+        }
+    }
+
+    $this->info("{$vendidas} compras de demonstração criadas.");
+
+    return 0;
+})->purpose('[DEV] Cria compras fictícias para testar a grade e o sorteio');
+
+Artisan::command('raffle:demo-clear', function () {
+    if (app()->isProduction()) {
+        $this->error('Comando bloqueado em produção.');
+
+        return 1;
+    }
+
+    $ids = Order::query()->where('buyer_email', 'like', '%@demo.local')->pluck('id');
+    RaffleNumber::query()->whereIn('order_id', $ids)->update(['status' => 'available', 'order_id' => null, 'sold_at' => null]);
+    Draw::query()->whereIn('order_id', $ids)->delete();
+    Order::query()->whereIn('id', $ids)->delete();
+    RaffleBoard::forget();
+
+    $this->info($ids->count().' compras de demonstração removidas.');
+
+    return 0;
+})->purpose('[DEV] Remove as compras criadas por raffle:demo');

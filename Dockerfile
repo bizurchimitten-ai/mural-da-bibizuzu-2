@@ -79,7 +79,8 @@ ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     DB_CONNECTION=sqlite \
-    DB_DATABASE=/var/data/database.sqlite
+    DB_DATABASE=/var/data/database.sqlite \
+    UPLOADS_PATH=/var/data/uploads
 
 # Configuração de produção do PHP + ajustes
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"

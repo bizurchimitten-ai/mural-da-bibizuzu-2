@@ -11,19 +11,39 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group heading="Campanha" class="grid">
+                <flux:sidebar.group heading="Ação solidária" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         Painel
                     </flux:sidebar.item>
-                    @php($toReview = \App\Http\Controllers\Admin\DonationModerationController::pendingReviewCount())
-                    <flux:sidebar.item icon="heart" :href="route('admin.donations.index')" :current="request()->routeIs('admin.donations.*')"
-                                       :badge="$toReview ?: null" wire:navigate>
-                        Doações
+                    <flux:sidebar.item icon="ticket" :href="route('admin.orders.index')" :current="request()->routeIs('admin.orders.*')" wire:navigate>
+                        Compras
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="gift" :href="route('admin.prizes.index')" :current="request()->routeIs('admin.prizes.*')" wire:navigate>
+                        Prêmios
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="sparkles" :href="route('admin.draws.index')" :current="request()->routeIs('admin.draws.*')" wire:navigate>
+                        Sorteio
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings.edit')" :current="request()->routeIs('admin.settings.*')" wire:navigate>
+                        Configurações
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="arrow-top-right-on-square" :href="route('home')" target="_blank">
                         Ver site
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                @if (app(\App\Support\RaffleSettings::class)->muralEnabled())
+                    <flux:sidebar.group heading="Mural de doações" class="grid">
+                        <flux:sidebar.item icon="chart-bar" :href="route('admin.mural')" :current="request()->routeIs('admin.mural')" wire:navigate>
+                            Arrecadação
+                        </flux:sidebar.item>
+                        @php($toReview = \App\Http\Controllers\Admin\DonationModerationController::pendingReviewCount())
+                        <flux:sidebar.item icon="heart" :href="route('admin.donations.index')" :current="request()->routeIs('admin.donations.*')"
+                                           :badge="$toReview ?: null" wire:navigate>
+                            Doações
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />

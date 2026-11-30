@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Donation;
 use App\Support\Campaign;
+use App\Support\RaffleSettings;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(Campaign $campaign): View
+    public function __invoke(Campaign $campaign, RaffleSettings $settings): View
     {
+        abort_unless($settings->muralEnabled(), 404);
+
         return view('public.home', [
             'campaign' => $campaign,
             'recent' => Donation::query()->onWall()->mostRecent()

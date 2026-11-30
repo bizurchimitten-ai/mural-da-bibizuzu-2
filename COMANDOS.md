@@ -30,12 +30,18 @@ php artisan db:seed        # cria/atualiza o admin a partir do .env
 ## Dados de demonstração (só local, bloqueados em produção)
 
 ```bash
-php artisan donations:demo           # cria 12 doações confirmadas com recados
-php artisan donations:demo 30        # ou outra quantidade
-php artisan donations:demo-clear     # apaga só as de demonstração
+php artisan raffle:demo              # cria 40 compras fictícias (grade com números vendidos/reservados)
+php artisan raffle:demo 150          # ou outra quantidade
+php artisan raffle:demo-clear        # apaga só as compras fictícias
 
-php artisan donations:simulate-approval {public_id}   # aprova uma doação (o sandbox do MP não deixa pagar)
+php artisan payments:simulate-approval {public_id}   # aprova uma compra ou doação (o sandbox do MP não deixa pagar)
+
+# Mural de doações (só se estiver ligado nas Configurações do painel)
+php artisan donations:demo           # cria 12 doações confirmadas com recados
+php artisan donations:demo-clear     # apaga só as de demonstração
 ```
+
+O `public_id` aparece no fim da URL da tela do Pix: `/compra/{public_id}`.
 
 ## Testes e qualidade
 
@@ -68,10 +74,10 @@ php artisan migrate:fresh --seed       # ⚠️ APAGA TUDO e recria o banco loca
 php artisan db:backup                  # cópia consistente em database/backups/ (em produção: /var/data/backups/)
 ```
 
-## Doações
+## Pagamentos
 
 ```bash
-php artisan donations:expire           # confere no MP e expira Pix vencidos (o agendador já roda a cada minuto)
+php artisan payments:expire            # fim das reservas: confere no MP, cancela o Pix e devolve os números (o agendador roda a cada minuto)
 php artisan schedule:list              # tarefas agendadas e próximo horário
 ```
 

@@ -13,8 +13,8 @@
 
 @section('content')
     <header class="mx-auto flex max-w-xl items-center justify-between px-5 py-5">
-        <a href="{{ route('home') }}" class="font-display text-lg font-semibold">Ajude a {{ $name }}</a>
-        <a href="{{ route('home') }}#mural" class="text-sm font-semibold text-camp-rose">Ver mural</a>
+        <a href="{{ route('mural') }}" class="font-display text-lg font-semibold">Ajude a {{ $name }}</a>
+        <a href="{{ route('mural') }}#mural" class="text-sm font-semibold text-camp-rose">Ver mural</a>
     </header>
 
     <main class="mx-auto max-w-xl px-5 pb-16">
@@ -34,7 +34,7 @@
                         @endif
                     </p>
                     <div class="mt-8 flex flex-col gap-3">
-                        <a href="{{ route('home') }}#mural" class="rounded-full bg-camp-rose px-6 py-3 font-semibold text-white hover:bg-camp-rose-dark">Ver no mural</a>
+                        <a href="{{ route('mural') }}#mural" class="rounded-full bg-camp-rose px-6 py-3 font-semibold text-white hover:bg-camp-rose-dark">Ver no mural</a>
                         <a href="https://wa.me/?text={{ rawurlencode($shareText) }}" target="_blank" rel="noopener"
                            class="rounded-full bg-camp-green px-6 py-3 font-semibold text-white hover:opacity-90">Compartilhar no WhatsApp</a>
                     </div>
@@ -92,7 +92,7 @@
                             O código não pode mais ser pago, mas você pode gerar um novo em segundos.
                         @endif
                     </p>
-                    <a href="{{ route('home') }}#doar" class="mt-8 inline-block rounded-full bg-camp-rose px-6 py-3 font-semibold text-white hover:bg-camp-rose-dark">Fazer uma nova doação</a>
+                    <a href="{{ route('mural') }}#doar" class="mt-8 inline-block rounded-full bg-camp-rose px-6 py-3 font-semibold text-white hover:bg-camp-rose-dark">Fazer uma nova doação</a>
                 </div>
         @endswitch
     </main>

@@ -43,7 +43,9 @@ return [
             // WAL: leituras (mural) não bloqueiam escritas (doações) e vice-versa
             'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
             'synchronous' => env('DB_SYNCHRONOUS', 'normal'),
-            'transaction_mode' => 'DEFERRED',
+            // IMMEDIATE: a transação já nasce com a trava de escrita. Com DEFERRED, duas
+            // reservas simultâneas podem falhar com "database is locked" ao tentar escrever.
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [

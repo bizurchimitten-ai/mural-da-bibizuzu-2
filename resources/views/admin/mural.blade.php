@@ -5,10 +5,10 @@
     $money = fn (int $cents) => \App\Support\Money::formatInput($cents);
 @endphp
 
-<x-layouts::app title="Painel">
+<x-layouts::app title="Mural de doações">
     <div class="mx-auto flex w-full max-w-4xl flex-col gap-8">
         <div>
-            <flux:heading size="xl">Painel da campanha</flux:heading>
+            <flux:heading size="xl">Mural de doações</flux:heading>
             <flux:text class="mt-1">Visão geral da arrecadação.</flux:text>
         </div>
 

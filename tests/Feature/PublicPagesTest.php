@@ -19,6 +19,9 @@ class PublicPagesTest extends TestCase
     {
         parent::setUp();
 
+        // O mural fica desligado por padrão (a página principal é a ação solidária)
+        Setting::put('mural.enabled', '1');
+
         config(['services.mercadopago.access_token' => 'TEST-token']);
         Http::preventStrayRequests();
     }
@@ -53,7 +56,7 @@ class PublicPagesTest extends TestCase
     {
         Donation::factory()->approved()->create(['donor_name' => 'Joana', 'message' => 'Estamos contigo', 'amount_cents' => 5000]);
 
-        $this->get('/')
+        $this->get('/mural')
             ->assertOk()
             ->assertSee('Ajude a Bianca a viver com menos dor')
             ->assertSee('síndrome de Stickler')
@@ -69,7 +72,7 @@ class PublicPagesTest extends TestCase
         Donation::factory()->create(['message' => 'MENSAGEM-PENDENTE', 'payer_email' => 'segredo@example.com']);
         Donation::factory()->approved()->anonymous()->create(['donor_name' => 'NOME-SECRETO', 'payer_email' => 'outro@example.com']);
 
-        $this->get('/')
+        $this->get('/mural')
             ->assertOk()
             ->assertDontSee('MENSAGEM-OCULTA')
             ->assertDontSee('MENSAGEM-PENDENTE')
@@ -82,7 +85,7 @@ class PublicPagesTest extends TestCase
     {
         Donation::factory()->approved()->create(['message' => '<script>alert(1)</script>']);
 
-        $this->get('/')
+        $this->get('/mural')
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
     }
@@ -93,7 +96,7 @@ class PublicPagesTest extends TestCase
         Setting::put(Setting::DIRECT_PIX_RAISED_CENTS, '200000');   // R$ 2.000
         Donation::factory()->approved()->create(['amount_cents' => 200_000]); // R$ 2.000
 
-        $this->get('/')
+        $this->get('/mural')
             ->assertSee('R$ 12.000,00')
             ->assertSee('10,0%')
             ->assertSee('Valor aproximado');
@@ -103,7 +106,7 @@ class PublicPagesTest extends TestCase
     {
         Donation::factory()->approved()->create(['amount_cents' => 5000]);
 
-        $this->get('/')->assertDontSee('Valor aproximado');
+        $this->get('/mural')->assertDontSee('Valor aproximado');
     }
 
     public function test_biggest_tab_shows_ranking_position(): void
@@ -111,7 +114,7 @@ class PublicPagesTest extends TestCase
         Donation::factory()->approved()->create(['donor_name' => 'Segunda', 'amount_cents' => 5000]);
         Donation::factory()->approved()->create(['donor_name' => 'Primeira', 'amount_cents' => 9000]);
 
-        $html = $this->get('/')->assertSee('1º lugar', false)->assertSee('2º lugar', false)->getContent();
+        $html = $this->get('/mural')->assertSee('1º lugar', false)->assertSee('2º lugar', false)->getContent();
 
         $this->assertLessThan(strpos($html, '2º lugar'), strpos($html, '1º lugar'));
         $this->assertSame(2, substr_count($html, 'data-masonry'));
@@ -125,7 +128,7 @@ class PublicPagesTest extends TestCase
     {
         Donation::factory()->approved()->count(4)->create(['message' => 'Recado']);
 
-        $this->get('/')->assertDontSee('Recados que já chegaram');
+        $this->get('/mural')->assertDontSee('Recados que já chegaram');
     }
 
     public function test_marquee_shows_recent_messages_only(): void
@@ -135,7 +138,7 @@ class PublicPagesTest extends TestCase
         Donation::factory()->approved()->hiddenByModeration()->create(['message' => 'RECADO-OCULTO']);
         Donation::factory()->create(['message' => 'RECADO-PENDENTE']);
 
-        $html = $this->get('/')->assertSee('Recados que já chegaram')->getContent();
+        $html = $this->get('/mural')->assertSee('Recados que já chegaram')->getContent();
 
         // cada recado: 2x no letreiro (loop) + 2x no mural (abas recentes e maiores)
         $this->assertSame(5 * 4, substr_count($html, 'Recado visível'));
@@ -149,7 +152,7 @@ class PublicPagesTest extends TestCase
         config(['campaign.marquee.limit' => 6]);
         Donation::factory()->approved()->count(10)->create(['message' => '<b>oi</b>']);
 
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/mural')->getContent();
 
         $this->assertStringNotContainsString('<b>oi</b>', $html);
         $this->assertStringContainsString('--marquee-duration: 54s', $html); // 6 cards x 9s

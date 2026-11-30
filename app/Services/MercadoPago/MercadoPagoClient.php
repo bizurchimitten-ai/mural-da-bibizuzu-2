@@ -2,7 +2,7 @@
 
 namespace App\Services\MercadoPago;
 
-use App\Models\Donation;
+use App\Contracts\Payable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
@@ -23,33 +23,47 @@ class MercadoPagoClient
     ) {}
 
     /**
-     * Cria um pagamento Pix para a doação.
+     * Cria um pagamento Pix (compra de números ou doação).
      *
      * @return array<string, mixed> resposta do MP (id, status, point_of_interaction...)
      */
-    public function createPixPayment(Donation $donation): array
+    public function createPixPayment(Payable $payable): array
     {
         $payload = [
-            'transaction_amount' => round($donation->amount_cents / 100, 2),
-            'description' => 'Doação - '.config('app.name'),
+            'transaction_amount' => round($payable->paymentAmountCents() / 100, 2),
+            'description' => $payable->paymentDescription(),
             'payment_method_id' => 'pix',
-            // Liga o pagamento do MP à nossa doação; conferido de volta no webhook
-            'external_reference' => $donation->public_id,
-            'payer' => ['email' => $donation->payer_email],
+            // Liga o pagamento do MP ao nosso registro; conferido de volta no webhook
+            'external_reference' => $payable->paymentReference(),
+            'payer' => ['email' => $payable->paymentPayerEmail()],
         ];
 
-        if ($donation->expires_at !== null) {
+        if ($payable->paymentPixExpiresAt() !== null) {
             // Formato exigido pelo MP: 2026-11-06T17:30:00.000-03:00
-            $payload['date_of_expiration'] = $donation->expires_at->format('Y-m-d\TH:i:s.vP');
+            $payload['date_of_expiration'] = $payable->paymentPixExpiresAt()->format('Y-m-d\TH:i:s.vP');
         }
 
         // A chave de idempotência faz o MP devolver o MESMO pagamento se a
         // requisição for repetida (retry de rede, duplo clique...).
         return $this->send(
             fn (PendingRequest $http) => $http
-                ->withHeaders(['X-Idempotency-Key' => $donation->public_id])
+                ->withHeaders(['X-Idempotency-Key' => $payable->paymentReference()])
                 ->post('/v1/payments', $payload),
             'criar pagamento Pix',
+        );
+    }
+
+    /**
+     * Cancela um Pix ainda não pago. Depois disso ele não pode mais ser pago.
+     * Se já tiver sido pago, o MP recusa; quem chama deve consultar o pagamento.
+     *
+     * @return array<string, mixed>
+     */
+    public function cancelPayment(string $paymentId): array
+    {
+        return $this->send(
+            fn (PendingRequest $http) => $http->put('/v1/payments/'.rawurlencode($paymentId), ['status' => 'cancelled']),
+            "cancelar pagamento {$paymentId}",
         );
     }
 
