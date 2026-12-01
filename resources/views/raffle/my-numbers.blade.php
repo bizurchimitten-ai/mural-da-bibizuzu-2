@@ -4,8 +4,7 @@
 
 @php
     $input = 'w-full rounded-xl border border-camp-line bg-white px-4 py-3 text-base outline-none transition focus:border-camp-rose focus:ring-2 focus:ring-camp-rose/20';
-    $digits = strlen((string) $settings->totalNumbers());
-    $label = fn (int $n) => str_pad((string) $n, $digits, '0', STR_PAD_LEFT);
+    $label = fn (int $n) => $settings->label($n);
 @endphp
 
 @section('title', 'Meus números - '.$settings->title())

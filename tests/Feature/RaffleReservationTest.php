@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Raffle\ConfigureNumberPool;
 use App\Actions\Raffle\ReserveNumbers;
-use App\Actions\Raffle\ResizeNumberPool;
 use App\Enums\NumberStatus;
 use App\Enums\OrderStatus;
 use App\Exceptions\NumbersUnavailableException;
@@ -105,7 +105,7 @@ class RaffleReservationTest extends TestCase
 
     public function test_random_reservation_fails_when_not_enough_numbers(): void
     {
-        app(ResizeNumberPool::class)->handle(10);
+        app(ConfigureNumberPool::class)->handle(1, 10);
         $this->reserve(range(1, 8));
 
         $this->expectException(NumbersUnavailableException::class);
@@ -211,21 +211,21 @@ class RaffleReservationTest extends TestCase
 
     public function test_pool_can_grow_and_shrink_only_over_free_numbers(): void
     {
-        $resize = app(ResizeNumberPool::class);
+        $pool = app(ConfigureNumberPool::class);
 
-        $resize->handle(2000);
+        $pool->handle(1, 2000);
         $this->assertSame(2000, RaffleNumber::count());
 
         $this->reserve([1800]);
 
         try {
-            $resize->handle(1500);
+            $pool->handle(1, 1500);
             $this->fail('Não deveria reduzir abaixo de um número reservado');
         } catch (InvalidArgumentException $e) {
             $this->assertStringContainsString('1800', $e->getMessage());
         }
 
-        $resize->handle(1800);
+        $pool->handle(1, 1800);
         $this->assertSame(1800, RaffleNumber::count());
     }
 

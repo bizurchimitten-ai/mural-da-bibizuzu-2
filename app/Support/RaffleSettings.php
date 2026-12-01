@@ -15,7 +15,8 @@ class RaffleSettings
 {
     public const DEFAULTS = [
         'raffle.price_cents' => '1000',
-        'raffle.total_numbers' => '1500',
+        'raffle.first_number' => '1500',
+        'raffle.total_numbers' => '1501', // 1500 a 3000
         'raffle.reservation_minutes' => '15',
         'raffle.max_per_order' => '50',
         'raffle.sales_open' => '1',
@@ -33,9 +34,28 @@ class RaffleSettings
         return max(1, $this->int('raffle.price_cents'));
     }
 
+    /** Primeiro número da faixa (ex.: 1500). */
+    public function firstNumber(): int
+    {
+        return max(0, $this->int('raffle.first_number'));
+    }
+
+    /** Quantidade de números (ex.: 1501, de 1500 a 3000). */
     public function totalNumbers(): int
     {
         return max(1, $this->int('raffle.total_numbers'));
+    }
+
+    /** Último número da faixa (ex.: 3000). */
+    public function lastNumber(): int
+    {
+        return $this->firstNumber() + $this->totalNumbers() - 1;
+    }
+
+    /** Número formatado com zeros à esquerda, todos com a mesma largura (ex.: 0007, 1500). */
+    public function label(int $number): string
+    {
+        return str_pad((string) $number, strlen((string) $this->lastNumber()), '0', STR_PAD_LEFT);
     }
 
     public function reservationMinutes(): int

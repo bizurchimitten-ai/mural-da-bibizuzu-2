@@ -1,5 +1,4 @@
 @php
-    $digits = strlen((string) $settings->totalNumbers());
 @endphp
 
 <x-layouts::app title="Sorteio">
@@ -44,7 +43,7 @@
                         <p class="font-medium">{{ $prize->title }}</p>
                         @if ($prize->draw)
                             <flux:text class="text-xs">
-                                Nº <strong>{{ str_pad((string) $prize->draw->number, $digits, '0', STR_PAD_LEFT) }}</strong>
+                                Nº <strong>{{ $settings->label($prize->draw->number) }}</strong>
                                 · {{ $prize->draw->order?->buyer_name ?? 'sem comprador' }}
                                 @if ($prize->draw->order)
                                     · <a href="https://wa.me/55{{ $prize->draw->order->buyer_phone }}" target="_blank" rel="noopener" class="underline">{{ $prize->draw->order->formatted_phone }}</a>

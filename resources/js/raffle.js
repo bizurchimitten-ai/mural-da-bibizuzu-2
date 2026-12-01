@@ -45,8 +45,10 @@ if (data && data.salesOpen) {
 
 function initRaffle(data) {
     let state = data.state;
+    const first = data.first;
     const total = () => state.length;
-    const digits = String(data.state.length).length;
+    const last = () => first + state.length - 1;
+    const digits = String(first + data.state.length - 1).length;
     const label = (n) => String(n).padStart(digits, '0');
 
     const selected = new Set();
@@ -60,8 +62,19 @@ function initRaffle(data) {
     const bar = document.querySelector('[data-selection-bar]');
     const dialog = document.getElementById('checkout');
 
-    const statusOf = (n) => state[n - 1];
-    const pageCount = () => Math.ceil(total() / data.pageSize);
+    const statusOf = (n) => state[n - first];
+    // Sobra pequena no fim (ex.: só o 3000) entra na faixa anterior (2900–3000)
+    const pageCount = () => {
+        const rest = total() % data.pageSize;
+        const pages = Math.ceil(total() / data.pageSize);
+        return rest > 0 && rest <= 10 && pages > 1 ? pages - 1 : pages;
+    };
+    const pageRange = (p) => {
+        const from = first + p * data.pageSize;
+        const to = p === pageCount() - 1 ? last() : Math.min(last(), from + data.pageSize - 1);
+        return [from, to];
+    };
+    const pageOf = (n) => Math.min(pageCount() - 1, Math.floor((n - first) / data.pageSize));
 
     // ---- avisos --------------------------------------------------------------
     let noticeTimer;
@@ -76,9 +89,8 @@ function initRaffle(data) {
     function renderPages() {
         pages.replaceChildren();
         for (let p = 0; p < pageCount(); p++) {
-            const from = p * data.pageSize + 1;
-            const to = Math.min(total(), (p + 1) * data.pageSize);
-            const free = state.slice(from - 1, to).split('').filter((c) => c === 'a').length;
+            const [from, to] = pageRange(p);
+            const free = state.slice(from - first, to - first + 1).split('').filter((c) => c === 'a').length;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.setAttribute('role', 'tab');
@@ -125,8 +137,7 @@ function initRaffle(data) {
     function render() {
         renderPages();
         grid.replaceChildren();
-        const from = page * data.pageSize + 1;
-        const to = Math.min(total(), (page + 1) * data.pageSize);
+        const [from, to] = pageRange(page);
 
         for (let n = from; n <= to; n++) {
             const status = statusOf(n);
@@ -194,11 +205,11 @@ function initRaffle(data) {
         e.preventDefault();
         const input = e.target.querySelector('input');
         const n = Number(input.value);
-        if (!Number.isInteger(n) || n < 1 || n > total()) {
-            showNotice(`Digite um número entre 1 e ${total()}.`);
+        if (!Number.isInteger(n) || n < first || n > last()) {
+            showNotice(`Digite um número entre ${first} e ${last()}.`);
             return;
         }
-        page = Math.floor((n - 1) / data.pageSize);
+        page = pageOf(n);
         onlyAvailable = false;
         root.querySelector('[data-only-available]').checked = false;
         render();
@@ -327,7 +338,7 @@ function initRaffle(data) {
     (data.oldNumbers || []).forEach((n) => {
         if (!taken.has(n) && statusOf(n) === 'a') selected.add(n);
     });
-    if (selected.size) page = Math.floor((Math.min(...selected) - 1) / data.pageSize);
+    if (selected.size) page = pageOf(Math.min(...selected));
 
     render();
 

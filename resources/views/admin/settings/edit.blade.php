@@ -36,10 +36,16 @@
                                 value="{{ old('max_per_order', $settings->maxPerOrder()) }}" />
                     <flux:input name="reservation_minutes" type="number" min="5" max="60" label="Minutos de reserva até pagar"
                                 value="{{ old('reservation_minutes', $settings->reservationMinutes()) }}" />
+                    <flux:input name="first_number" type="number" min="0" max="90000" label="Primeiro número"
+                                value="{{ old('first_number', $settings->firstNumber()) }}" />
                     <flux:input name="total_numbers" type="number" min="1" max="10000" label="Quantidade de números"
-                                value="{{ old('total_numbers', $settings->totalNumbers()) }}"
-                                description="Pode aumentar quando quiser. Só diminui se os números removidos estiverem livres." />
+                                value="{{ old('total_numbers', $settings->totalNumbers()) }}" />
                 </div>
+                <flux:text class="text-sm">
+                    Faixa atual: de <strong>{{ $settings->firstNumber() }}</strong> a <strong>{{ $settings->lastNumber() }}</strong>
+                    ({{ number_format($settings->totalNumbers(), 0, ',', '.') }} números).
+                    Dá para mudar a faixa a qualquer momento, desde que nenhum número reservado ou vendido fique de fora dela.
+                </flux:text>
             </section>
 
             <section class="flex flex-col gap-4 rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">

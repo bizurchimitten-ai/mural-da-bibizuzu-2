@@ -38,7 +38,7 @@ class StorePurchaseRequest extends FormRequest
             'buyer_email' => ['required', 'string', 'email:rfc', 'max:120'],
             'consent' => ['accepted'],
             'numbers' => ['array', "max:{$max}", 'required_without:random_count'],
-            'numbers.*' => ['integer', 'min:1', 'max:'.$settings->totalNumbers()],
+            'numbers.*' => ['integer', 'min:'.$settings->firstNumber(), 'max:'.$settings->lastNumber()],
             'random_count' => ['nullable', 'integer', 'min:1', "max:{$max}"],
             'website' => ['nullable', 'max:0'],
         ];

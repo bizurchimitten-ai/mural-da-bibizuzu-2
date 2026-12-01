@@ -1,5 +1,4 @@
 @php
-    $label = str_pad((string) $draw->number, $digits, '0', STR_PAD_LEFT);
     $reveal = request()->boolean('revelar');
 @endphp
 

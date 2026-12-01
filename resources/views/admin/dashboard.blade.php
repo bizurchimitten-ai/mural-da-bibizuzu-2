@@ -1,7 +1,6 @@
 @php
     $soldPercent = $board['total'] > 0 ? round($board['sold'] / $board['total'] * 100, 1) : 0;
     $drawAt = $settings->drawAt();
-    $digits = strlen((string) $board['total']);
 @endphp
 
 <x-layouts::app title="Painel">
@@ -26,7 +25,7 @@
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([
-                ['Números vendidos', $board['sold'].' de '.$board['total'], number_format($soldPercent, 1, ',', '.').'% · '.$board['available'].' disponíveis'],
+                ['Números vendidos', $board['sold'].' de '.number_format($board['total'], 0, ',', '.'), number_format($soldPercent, 1, ',', '.').'% · '.$board['available'].' disponíveis'],
                 ['Arrecadado', \App\Support\Money::format($revenueCents), $paidOrders.' compras pagas · '.$buyers.' compradores'],
                 ['Reservados agora', (string) $board['reserved'], $pendingOrders.' Pix aguardando pagamento'],
                 ['Preço do número', \App\Support\Money::format($settings->priceCents()), 'até '.$settings->maxPerOrder().' por compra · reserva de '.$settings->reservationMinutes().' min'],

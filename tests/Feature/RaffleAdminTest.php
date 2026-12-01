@@ -46,6 +46,7 @@ class RaffleAdminTest extends TestCase
             'price' => '10,00',
             'max_per_order' => 50,
             'reservation_minutes' => 15,
+            'first_number' => 1,
             'total_numbers' => 1500,
             'sales_open' => '1',
             'draw_at' => '2026-12-18T20:00',
@@ -76,7 +77,7 @@ class RaffleAdminTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('3 de 1500')
+            ->assertSee('3 de 1.500')
             ->assertSee('R$ 30,00')
             ->assertSee('Maria Souza');
     }
@@ -142,7 +143,7 @@ class RaffleAdminTest extends TestCase
 
         $this->actingAs($this->admin)
             ->put(route('admin.settings.update'), $this->settingsForm(['total_numbers' => 1000]))
-            ->assertSessionHasErrors('total_numbers');
+            ->assertSessionHasErrors('first_number');
 
         $this->assertSame(1500, RaffleNumber::count());
     }

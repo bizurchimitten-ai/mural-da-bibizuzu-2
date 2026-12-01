@@ -3,6 +3,7 @@
     $max = $settings->maxPerOrder();
     $raffleData = [
         'state' => $board['state'],
+        'first' => $board['first'],
         'boardUrl' => route('raffle.board'),
         'priceCents' => $settings->priceCents(),
         'max' => $max,
@@ -67,7 +68,7 @@
                             <input type="checkbox" data-only-available class="size-4 accent-[#b4234a]"> Só disponíveis
                         </label>
                         <form data-goto class="flex items-center gap-1">
-                            <input type="number" min="1" inputmode="numeric" placeholder="Ir para nº" aria-label="Ir para o número"
+                            <input type="number" inputmode="numeric" placeholder="Ir para nº" aria-label="Ir para o número"
                                    class="w-28 rounded-full border border-camp-line bg-white px-3 py-1.5 outline-none focus:border-camp-rose">
                         </form>
                     </div>

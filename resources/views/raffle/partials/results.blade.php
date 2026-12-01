@@ -16,7 +16,7 @@
                     @foreach ($results as $prize)
                         <tr>
                             <td class="px-4 py-3">{{ $prize->title }}</td>
-                            <td class="px-4 py-3 font-display text-lg font-semibold text-camp-rose">{{ str_pad((string) $prize->draw->number, strlen((string) $board['total']), '0', STR_PAD_LEFT) }}</td>
+                            <td class="px-4 py-3 font-display text-lg font-semibold text-camp-rose">{{ $settings->label($prize->draw->number) }}</td>
                             <td class="px-4 py-3">{{ $prize->draw->order?->public_name ?? '—' }}</td>
                         </tr>
                     @endforeach

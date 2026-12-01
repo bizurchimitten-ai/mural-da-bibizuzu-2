@@ -3,8 +3,7 @@
 @use('App\Enums\OrderStatus')
 
 @php
-    $digits = strlen((string) $settings->totalNumbers());
-    $label = fn (int $n) => str_pad((string) $n, $digits, '0', STR_PAD_LEFT);
+    $label = fn (int $n) => $settings->label($n);
     $drawAt = $settings->drawAt();
     $shareText = 'Comprei meus números na '.$settings->title().' 💗 Participe também: '.url('/');
 @endphp

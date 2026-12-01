@@ -2,7 +2,7 @@
 @use('App\Http\Controllers\Admin\OrderController')
 
 @php
-    $digits = strlen((string) app(\App\Support\RaffleSettings::class)->totalNumbers());
+    $settings = app(\App\Support\RaffleSettings::class);
     $badge = fn (OrderStatus $s) => match ($s) {
         OrderStatus::Approved => 'green',
         OrderStatus::Pending => 'amber',
@@ -58,7 +58,7 @@
                     </div>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach ($numbers as $n)
-                            <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums dark:bg-white/10">{{ str_pad((string) $n, $digits, '0', STR_PAD_LEFT) }}</span>
+                            <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums dark:bg-white/10">{{ $settings->label($n) }}</span>
                         @endforeach
                     </div>
                     @if ($order->needs_attention_at && $order->status === OrderStatus::Approved)

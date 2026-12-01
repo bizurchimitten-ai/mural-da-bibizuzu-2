@@ -54,7 +54,8 @@ class DrawController extends Controller
             'draw' => $prize->draw,
             'next' => $next,
             'position' => Prize::query()->where('position', '<', $prize->position)->count() + 1,
-            'digits' => strlen((string) $settings->totalNumbers()),
+            'label' => $settings->label($prize->draw->number),
+            'digits' => strlen((string) $settings->lastNumber()),
         ]);
     }
 
