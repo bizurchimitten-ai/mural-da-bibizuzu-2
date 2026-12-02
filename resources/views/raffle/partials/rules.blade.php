@@ -13,7 +13,6 @@
                 @endif
             </li>
         @endif
-        <li class="flex gap-3"><span class="mt-1.5 size-2 shrink-0 rounded-full bg-camp-rose"></span>Cada prêmio tem um sorteio próprio, então um mesmo número pode ganhar mais de um prêmio.</li>
         <li class="flex gap-3"><span class="mt-1.5 size-2 shrink-0 rounded-full bg-camp-rose"></span>Quem ganhar é avisado pelo WhatsApp informado na compra.</li>
     </ul>
 </aside>
